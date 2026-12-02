@@ -1,0 +1,10 @@
+# the image installs its own Linux packages; the host's node_modules (often Windows or macOS builds) must not get in
+node_modules
+dist
+
+# the API address comes from the VITE_API_URL build argument, not from a local .env
+.env
+
+.git
+.vscode
+*.log
