@@ -18,7 +18,8 @@ const activeTab = computed(() => route.meta.tab ?? route.name)
 <template>
   <div class="app">
     <main class="page">
-      <RouterView />
+      <!-- keyed by path: /workout/6 → /workout/8 mounts a fresh screen instead of reusing the old one with its data -->
+      <RouterView :key="route.path" />
     </main>
 
     <nav class="nav" aria-label="Основна навігація">

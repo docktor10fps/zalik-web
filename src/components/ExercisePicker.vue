@@ -15,8 +15,10 @@ import {
   useExercisesStore,
 } from '@/stores/exercises'
 
-// ids already in the plan: shown as added, not selectable again
-const props = defineProps<{ added: number[] }>()
+// ids already in the plan or workout: shown as added, not selectable again
+const props = withDefaults(defineProps<{ added: number[]; addedLabel?: string }>(), {
+  addedLabel: 'Вже в плані',
+})
 
 const emit = defineEmits<{ pick: [exercises: Exercise[]] }>()
 
@@ -188,7 +190,7 @@ async function create() {
                     <span class="group-row-text">
                       <strong>{{ exercise.name }}</strong>
                       <small>
-                        {{ props.added.includes(exercise.id) ? 'Вже в плані' : metricsLabel(exercise.metrics) }}
+                        {{ props.added.includes(exercise.id) ? props.addedLabel : metricsLabel(exercise.metrics) }}
                       </small>
                     </span>
                     <span class="icon check" aria-hidden="true">check</span>

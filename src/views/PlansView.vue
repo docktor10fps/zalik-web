@@ -2,11 +2,14 @@
 import { onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import { useStartWorkout } from '@/composables/useStartWorkout'
 import { type Workout, useWorkoutsStore } from '@/stores/workouts'
 import { plural } from '@/utils/plural'
 
 const store = useWorkoutsStore()
 const { items, loaded } = storeToRefs(store)
+const { starting, error: startError, askContinue, start, continueActive } = useStartWorkout()
 
 const failed = ref(false)
 
@@ -55,15 +58,23 @@ onMounted(load)
 
   <p v-else-if="!loaded" class="notice">Завантаження…</p>
 
-  <ul v-else-if="items.length" class="plans">
-    <li v-for="workout in items" :key="workout.id">
-      <RouterLink class="plan" :to="{ name: 'plan-edit', params: { id: workout.id } }">
-        <strong>{{ workout.name }}</strong>
-        <span class="summary">{{ summary(workout) }}</span>
-        <small>{{ preview(workout) }}</small>
-      </RouterLink>
-    </li>
-  </ul>
+  <template v-else-if="items.length">
+    <p v-if="startError" class="form-error" role="alert">{{ startError }}</p>
+
+    <ul class="plans">
+      <li v-for="workout in items" :key="workout.id" class="plan">
+        <RouterLink class="plan-link" :to="{ name: 'plan-edit', params: { id: workout.id } }">
+          <strong>{{ workout.name }}</strong>
+          <span class="summary">{{ summary(workout) }}</span>
+          <small>{{ preview(workout) }}</small>
+        </RouterLink>
+        <button class="btn btn-filled start" type="button" :disabled="starting" @click="start(workout.id)">
+          <span class="icon" aria-hidden="true">play_arrow</span>
+          Почати
+        </button>
+      </li>
+    </ul>
+  </template>
 
   <p v-else class="empty-hint">Планів ще немає. Створи перший кнопкою внизу.</p>
 
@@ -71,6 +82,14 @@ onMounted(load)
     <span class="icon" aria-hidden="true">add</span>
     Новий план
   </RouterLink>
+
+  <ConfirmDialog
+    v-model:open="askContinue"
+    title="Тренування вже триває"
+    text="Спершу заверши почате тренування, а потім починай нове."
+    confirm-label="Продовжити його"
+    @confirm="continueActive"
+  />
 </template>
 
 <style scoped>
@@ -134,18 +153,30 @@ h1 {
 
 .plan {
   display: grid;
-  gap: 4px;
-  padding: 20px 24px;
+  gap: 16px;
+  padding: 20px 20px 16px 24px;
   border-radius: var(--shape-l);
   background: var(--surface-container-low);
   outline: 1px solid var(--surface-container-highest);
   outline-offset: -1px;
-  text-decoration: none;
   transition: background-color 150ms linear;
 }
 
-.plan:hover {
+.plan:has(.plan-link:hover) {
   background: var(--surface-container);
+}
+
+/* tapping the card opens the plan, the button starts a workout from it */
+.plan-link {
+  display: grid;
+  gap: 4px;
+  text-decoration: none;
+}
+
+.start {
+  justify-self: end;
+  min-height: 44px;
+  padding: 0 20px 0 14px;
 }
 
 .plan strong {

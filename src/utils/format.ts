@@ -1,0 +1,39 @@
+import type { ExerciseMetric } from '@/stores/exercises'
+
+const decimal = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 2 })
+
+// 75 → "1:15", 3725 → "1:02:05"
+export function formatDuration(totalSeconds: number) {
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const seconds = totalSeconds % 60
+  const pad = (value: number) => String(value).padStart(2, '0')
+
+  return hours ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${minutes}:${pad(seconds)}`
+}
+
+// 800 → "800 м", 5200 → "5,2 км"
+export function formatDistance(metres: number) {
+  return metres < 1000 ? `${metres} м` : `${decimal.format(metres / 1000)} км`
+}
+
+export function formatWeight(kilograms: number) {
+  return `${decimal.format(kilograms)} кг`
+}
+
+// one set in one line, in the METRICS order: "8 повт · 60 кг", "5,2 км · 25:00"
+export function formatSet(set: Partial<Record<ExerciseMetric, number | null>>) {
+  const parts: string[] = []
+
+  if (set.reps != null) parts.push(`${set.reps} повт`)
+  if (set.weight_kg != null) parts.push(formatWeight(set.weight_kg))
+  if (set.distance_m != null) parts.push(formatDistance(set.distance_m))
+  if (set.duration_seconds != null) parts.push(formatDuration(set.duration_seconds))
+
+  return parts.join(' · ')
+}
+
+// "17:02"
+export function formatTime(iso: string) {
+  return new Intl.DateTimeFormat('uk-UA', { hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
+}

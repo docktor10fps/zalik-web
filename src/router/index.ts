@@ -42,6 +42,13 @@ const router = createRouter({
           meta: { title: 'Головна' },
         },
         {
+          path: 'workout/:id(\\d+)',
+          name: 'workout',
+          component: () => import('@/views/WorkoutView.vue'),
+          props: true,
+          meta: { title: 'Тренування', tab: 'home' },
+        },
+        {
           path: 'plans',
           name: 'plans',
           component: () => import('@/views/PlansView.vue'),
