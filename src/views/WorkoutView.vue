@@ -13,7 +13,8 @@ import { type SessionSet, type SetValues, type WorkoutSession, useSessionsStore 
 import { formatDuration, formatSet, formatTime } from '@/utils/format'
 import { plural } from '@/utils/plural'
 
-const props = defineProps<{ id: string }>()
+// `from` is the screen it was opened from: Back, Delete and the button under a finished workout lead there
+const props = withDefaults(defineProps<{ id: string; from?: 'home' | 'history' }>(), { from: 'home' })
 
 const sessions = useSessionsStore()
 const router = useRouter()
@@ -185,7 +186,7 @@ async function removeSession() {
 
   try {
     await sessions.remove(session.value!.id)
-    await router.push({ name: 'home' })
+    await router.push({ name: props.from })
   } catch (error) {
     pageError.value = errorText(error)
   }
@@ -193,7 +194,7 @@ async function removeSession() {
 </script>
 
 <template>
-  <TopBar :title="session ? title : 'Тренування'" :back="{ name: 'home' }" />
+  <TopBar :title="session ? title : 'Тренування'" :back="{ name: from }" />
 
   <p v-if="state === 'loading'" class="notice">Завантаження…</p>
   <p v-else-if="state === 'missing'" class="notice">Не вдалося відкрити це тренування.</p>
@@ -304,7 +305,9 @@ async function removeSession() {
       <span class="icon" aria-hidden="true">check</span>
       Завершити тренування
     </button>
-    <RouterLink v-else class="btn btn-filled wide" :to="{ name: 'home' }">На головну</RouterLink>
+    <RouterLink v-else class="btn btn-filled wide" :to="{ name: from }">
+      {{ from === 'history' ? 'До історії' : 'На головну' }}
+    </RouterLink>
 
     <button class="btn btn-text danger wide" type="button" @click="confirmingDelete = true">
       <span class="icon" aria-hidden="true">delete</span>

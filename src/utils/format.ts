@@ -12,6 +12,17 @@ export function formatDuration(totalSeconds: number) {
   return hours ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${minutes}:${pad(seconds)}`
 }
 
+// for lists, where "41:00" next to a start time reads like a clock: 2460 → "41 хв", 3900 → "1 год 5 хв"
+export function formatDurationWords(totalSeconds: number) {
+  const totalMinutes = Math.max(1, Math.round(totalSeconds / 60))
+  const hours = Math.floor(totalMinutes / 60)
+  const minutes = totalMinutes % 60
+
+  if (!hours) return `${minutes} хв`
+
+  return minutes ? `${hours} год ${minutes} хв` : `${hours} год`
+}
+
 // 800 → "800 м", 5200 → "5,2 км"
 export function formatDistance(metres: number) {
   return metres < 1000 ? `${metres} м` : `${decimal.format(metres / 1000)} км`

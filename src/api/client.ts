@@ -11,6 +11,12 @@ export class ApiError extends Error {
   }
 }
 
+// what Laravel's paginate() sends: one page of rows and where it is in the whole list
+export interface Paginated<T> {
+  data: T[]
+  meta: { current_page: number; last_page: number; total: number }
+}
+
 let onUnauthorized: (() => void) | null = null
 
 export function setUnauthorizedHandler(handler: () => void) {

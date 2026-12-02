@@ -1,7 +1,7 @@
 import { ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 
-import { api } from '@/api/client'
+import { type Paginated, api } from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 import type { Exercise, ExerciseMetric } from '@/stores/exercises'
 import type { Workout } from '@/stores/workouts'
@@ -43,9 +43,14 @@ export const useSessionsStore = defineStore('sessions', () => {
     },
   )
 
+  // one page of the history, newest first
+  async function list(page: number) {
+    return api.get<Paginated<WorkoutSession>>(`/workout-sessions?page=${page}`)
+  }
+
   // the API has no "unfinished" filter yet; an unfinished workout is the newest, so the first page is enough
   async function loadActive() {
-    const page = await api.get<{ data: WorkoutSession[] }>('/workout-sessions')
+    const page = await list(1)
     active.value = page.data.find((session) => session.finished_at === null) ?? null
     activeLoaded.value = true
   }
@@ -114,6 +119,7 @@ export const useSessionsStore = defineStore('sessions', () => {
   return {
     active,
     activeLoaded,
+    list,
     loadActive,
     ensureActive,
     sync,

@@ -89,9 +89,16 @@ const router = createRouter({
         {
           path: 'history',
           name: 'history',
-          component: () => import('@/views/ComingSoonView.vue'),
-          props: { title: 'Історія', icon: 'history' },
+          component: () => import('@/views/HistoryView.vue'),
           meta: { title: 'Історія' },
+        },
+        {
+          path: 'history/:id(\\d+)',
+          name: 'history-workout',
+          component: () => import('@/views/WorkoutView.vue'),
+          // the same screen as a live workout, only its way back leads to the history
+          props: (route) => ({ id: String(route.params.id), from: 'history' }),
+          meta: { title: 'Тренування', tab: 'history' },
         },
         {
           path: 'profile',
