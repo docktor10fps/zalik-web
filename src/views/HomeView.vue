@@ -1,9 +1,36 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
+import { storeToRefs } from 'pinia'
 
+import ActivityHeatmap from '@/components/ActivityHeatmap.vue'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import StatTiles from '@/components/StatTiles.vue'
+import { useNow } from '@/composables/useNow'
+import { useStartWorkout } from '@/composables/useStartWorkout'
 import { useAuthStore } from '@/stores/auth'
+import { useSessionsStore } from '@/stores/sessions'
+import { useStatsStore } from '@/stores/stats'
+import { formatDuration } from '@/utils/format'
 
 const auth = useAuthStore()
+const sessions = useSessionsStore()
+const { active } = storeToRefs(sessions)
+const statsStore = useStatsStore()
+const { stats } = storeToRefs(statsStore)
+const { starting, error: startError, askContinue, start, continueActive } = useStartWorkout()
+const now = useNow()
+
+const elapsed = computed(() =>
+  active.value
+    ? formatDuration(Math.max(0, Math.floor((now.value - Date.parse(active.value.started_at)) / 1000)))
+    : '',
+)
+
+// checked on every visit: the workout may have been finished somewhere else; stats are optional extras
+onMounted(() => {
+  sessions.loadActive().catch(() => {})
+  statsStore.load().catch(() => {})
+})
 
 const today = new Intl.DateTimeFormat('uk-UA', {
   weekday: 'long',
@@ -18,14 +45,48 @@ const firstName = computed(() => auth.user?.name.split(' ')[0] ?? '')
   <p class="date">{{ today }}</p>
   <h1>Привіт, {{ firstName }}</h1>
 
-  <section class="hero">
-    <h2>Час тренуватися</h2>
-    <p>Вибери план і записуй кожен підхід.</p>
-    <RouterLink class="btn btn-filled" :to="{ name: 'plans' }">
+  <section v-if="active" class="hero">
+    <span class="live"><span class="dot" aria-hidden="true" />Тренування триває</span>
+    <h2>{{ active.workout?.name ?? 'Вільне тренування' }}</h2>
+    <p class="elapsed">{{ elapsed }}</p>
+    <RouterLink class="btn btn-filled" :to="{ name: 'workout', params: { id: active.id } }">
       <span class="icon" aria-hidden="true">play_arrow</span>
-      До планів
+      Продовжити
     </RouterLink>
   </section>
+
+  <section v-else class="hero">
+    <h2>Час тренуватися</h2>
+    <p>Вибери тренування й записуй кожен підхід.</p>
+    <div class="hero-actions">
+      <RouterLink class="btn btn-filled" :to="{ name: 'plans' }">
+        <span class="icon" aria-hidden="true">checklist</span>
+        До тренувань
+      </RouterLink>
+      <button class="btn btn-text on-hero" type="button" :disabled="starting" @click="start(null)">
+        Вільне тренування
+      </button>
+    </div>
+    <p v-if="startError" class="form-error" role="alert">{{ startError }}</p>
+  </section>
+
+  <ConfirmDialog
+    v-model:open="askContinue"
+    title="Тренування вже триває"
+    text="Спершу заверши почате тренування, а потім починай нове."
+    confirm-label="Продовжити його"
+    @confirm="continueActive"
+  />
+
+  <template v-if="stats">
+    <section class="panel">
+      <h2 class="panel-title">Активність</h2>
+      <ActivityHeatmap v-bind="stats.activity" />
+    </section>
+
+    <h2 class="section-title">Цей місяць</h2>
+    <StatTiles :totals="stats.totals.month" />
+  </template>
 
   <RouterLink class="tile" :to="{ name: 'history' }">
     <span class="tile-icon"><span class="icon" aria-hidden="true">history</span></span>
@@ -70,6 +131,56 @@ h1 {
 
 .hero p {
   margin: 8px 0 24px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.on-hero {
+  min-height: 56px;
+  color: var(--on-primary-container);
+}
+
+.hero .form-error {
+  margin: 16px 0 0;
+}
+
+/* a softly pulsing dot says "this is happening now" */
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--shape-full);
+  background: var(--primary);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.hero .elapsed {
+  margin: 4px 0 24px;
+  font-size: 48px;
+  font-weight: 700;
+  font-stretch: 110%;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
 }
 
 .tile {

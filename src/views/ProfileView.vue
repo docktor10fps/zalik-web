@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 
+import PersonalRecords from '@/components/PersonalRecords.vue'
+import ProfileCard from '@/components/ProfileCard.vue'
+import StatTiles from '@/components/StatTiles.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useStatsStore } from '@/stores/stats'
 import { type Theme, useThemeStore } from '@/stores/theme'
 
 const THEMES: { value: Theme; label: string; icon: string }[] = [
@@ -17,7 +21,10 @@ const { theme } = storeToRefs(useThemeStore())
 const router = useRouter()
 const leaving = ref(false)
 
-const initial = computed(() => auth.user?.name.charAt(0).toUpperCase() ?? '')
+const statsStore = useStatsStore()
+const { stats } = storeToRefs(statsStore)
+
+onMounted(() => statsStore.load().catch(() => {}))
 
 async function logout() {
   leaving.value = true
@@ -35,13 +42,17 @@ async function logout() {
 <template>
   <h1>Профіль</h1>
 
-  <section class="card">
-    <span class="avatar" aria-hidden="true">{{ initial }}</span>
-    <div class="identity">
-      <h2>{{ auth.user?.name }}</h2>
-      <p>{{ auth.user?.email }}</p>
-    </div>
-  </section>
+  <ProfileCard :name="auth.user?.name ?? ''">
+    <p>{{ auth.user?.email }}</p>
+  </ProfileCard>
+
+  <template v-if="stats">
+    <h2 class="section-title">За весь час</h2>
+    <StatTiles :totals="stats.totals.all_time" />
+
+    <h2 class="section-title">Рекорди</h2>
+    <PersonalRecords :records="stats.records" />
+  </template>
 
   <section class="settings">
     <h2 id="theme-label">Тема</h2>
@@ -67,44 +78,6 @@ h1 {
   font-stretch: 110%;
   line-height: 1.15;
   letter-spacing: -0.01em;
-}
-
-.card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 24px;
-  padding: 20px;
-  border-radius: var(--shape-xl);
-  background: var(--surface-container);
-}
-
-.avatar {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-  border-radius: var(--shape-full);
-  background: var(--primary-container);
-  color: var(--on-primary-container);
-  font-size: 32px;
-  font-weight: 700;
-}
-
-.identity {
-  min-width: 0;
-}
-
-.identity h2 {
-  font-size: 22px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.identity p {
-  color: var(--on-surface-variant);
-  overflow-wrap: anywhere;
 }
 
 .settings {
