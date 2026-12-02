@@ -14,6 +14,9 @@ dist-ssr
 coverage
 *.local
 
+# each machine sets its own API address; .env.example shows the shape
+.env
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

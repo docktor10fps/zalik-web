@@ -1,61 +1,64 @@
-# zalik-web
+# Zalik Web
 
-This template should help get you started developing with Vue 3 in Vite.
+Фронтенд **Zalik** — соціального щоденника тренувань у стилі Material 3, як на Google Pixel.
+Світла й темна тема, нижня навігація на телефоні, бокова панель на широкому екрані.
 
-## Recommended IDE Setup
+**Як запустити весь проєкт (API + фронтенд) і розгорнути його на сервері — в основному README:
+[zalik-api](https://github.com/docktor10fps/zalik-api#readme).** Фронтенд без API не працює:
+усі дані приходять звідти.
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## Що є в застосунку
 
-## Recommended Browser Setup
+- **Головна:** почати тренування за шаблоном або вільне, карта активності за рік, підсумки місяця.
+- **Тренування:** шаблони тренувань і каталог вправ разом із власними вправами.
+- **Активне тренування:** підходи з вагою, повтореннями, дистанцією чи часом, нотатки, таймер.
+- **Історія:** усі тренування по місяцях, деталі кожного.
+- **Друзі:**
+  - додати за email, прийняти чи відхилити запит;
+  - профіль друга з його активністю, підсумками й рекордами;
+  - лічильник нових запитів на вкладці.
+- **Профіль:** підсумки за весь час, особисті рекорди, вибір теми, вихід.
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+## Швидкий старт
 
-## Type Support for `.vue` Imports in TS
+**Без Node.js:** фронтенд запускається в Docker разом з API однією командою, на
+`http://localhost:8201`. Як саме — в [основному README](https://github.com/docktor10fps/zalik-api#readme).
+Образ збирається за [Dockerfile](Dockerfile): Node збирає застосунок, а nginx віддає готові файли
+з [docker/nginx.conf](docker/nginx.conf).
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+**З Node.js** (22.18+ або 24.12+, для розробки з миттєвим оновленням) і запущеним API:
 
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
+```bash
 npm install
+cp .env.example .env      # адреса API, за замовчуванням http://localhost:8200/api
+npm run dev               # http://localhost:5173
 ```
 
-### Compile and Hot-Reload for Development
+| Команда | Що робить |
+| --- | --- |
+| `npm run dev` | Режим розробки з миттєвим оновленням |
+| `npm run type-check` | Перевірка типів TypeScript |
+| `npm run build` | Перевірка типів і збірка в `dist/` |
+| `npm run preview` | Переглянути зібрану версію локально |
 
-```sh
-npm run dev
+`VITE_API_URL` у `.env` — адреса API разом з `/api`. Vite вписує її в код під час збірки,
+тож після зміни адреси застосунок треба зібрати заново.
+
+## Структура
+
+```
+src/
+├── api/client.ts     ← єдина точка запитів до API: токен, помилки, 401 → на сторінку входу
+├── stores/           ← дані з API (Pinia): auth, exercises, workouts, sessions, stats, friends, theme
+├── views/            ← екрани, один файл на маршрут
+├── components/       ← спільні блоки: TopBar, StatTiles, ActivityHeatmap, ConfirmDialog...
+├── composables/      ← логіка для кількох екранів: старт тренування, таймер, опитування сервера
+├── layouts/          ← каркас із навігацією
+├── router/           ← маршрути й перевірка входу
+├── utils/format.ts   ← формати чисел, ваги, дистанції, часу й дат українською
+└── assets/theme.css  ← кольори Material 3 (світла/темна тема) і спільні класи
 ```
 
-### Type-Check, Compile and Minify for Production
+## Стек
 
-```sh
-npm run build
-```
-
-### Run End-to-End Tests with [Playwright](https://playwright.dev)
-
-```sh
-# Install browsers for the first run
-npx playwright install
-
-# When testing on CI, must build the project first
-npm run build
-
-# Runs the end-to-end tests
-npm run test:e2e
-# Runs the tests only on Chromium
-npm run test:e2e -- --project=chromium
-# Runs the tests of a specific file
-npm run test:e2e -- tests/example.spec.ts
-# Runs the tests in debug mode
-npm run test:e2e -- --debug
-```
+Vue 3 + TypeScript, Vite, Pinia, Vue Router, Material Symbols і Roboto Flex з Google Fonts.
