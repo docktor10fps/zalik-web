@@ -1,6 +1,7 @@
 import type { ExerciseMetric } from '@/stores/exercises'
 
 const decimal = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 2 })
+const oneDecimal = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 1 })
 
 // 75 → "1:15", 3725 → "1:02:05"
 export function formatDuration(totalSeconds: number) {
@@ -30,6 +31,11 @@ export function formatDistance(metres: number) {
 
 export function formatWeight(kilograms: number) {
   return `${decimal.format(kilograms)} кг`
+}
+
+// lifted weight over many sets: 850 → "850 кг", 2430 → "2,4 т"
+export function formatVolume(kilograms: number) {
+  return kilograms < 1000 ? formatWeight(Math.round(kilograms)) : `${oneDecimal.format(kilograms / 1000)} т`
 }
 
 // one set in one line, in the METRICS order: "8 повт · 60 кг", "5,2 км · 25:00"

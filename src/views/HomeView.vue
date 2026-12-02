@@ -2,16 +2,21 @@
 import { computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 
+import ActivityHeatmap from '@/components/ActivityHeatmap.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import StatTiles from '@/components/StatTiles.vue'
 import { useNow } from '@/composables/useNow'
 import { useStartWorkout } from '@/composables/useStartWorkout'
 import { useAuthStore } from '@/stores/auth'
 import { useSessionsStore } from '@/stores/sessions'
+import { useStatsStore } from '@/stores/stats'
 import { formatDuration } from '@/utils/format'
 
 const auth = useAuthStore()
 const sessions = useSessionsStore()
 const { active } = storeToRefs(sessions)
+const statsStore = useStatsStore()
+const { stats } = storeToRefs(statsStore)
 const { starting, error: startError, askContinue, start, continueActive } = useStartWorkout()
 const now = useNow()
 
@@ -21,8 +26,11 @@ const elapsed = computed(() =>
     : '',
 )
 
-// checked on every visit: the workout may have been finished somewhere else
-onMounted(() => sessions.loadActive().catch(() => {}))
+// checked on every visit: the workout may have been finished somewhere else; stats are optional extras
+onMounted(() => {
+  sessions.loadActive().catch(() => {})
+  statsStore.load().catch(() => {})
+})
 
 const today = new Intl.DateTimeFormat('uk-UA', {
   weekday: 'long',
@@ -69,6 +77,16 @@ const firstName = computed(() => auth.user?.name.split(' ')[0] ?? '')
     confirm-label="Продовжити його"
     @confirm="continueActive"
   />
+
+  <template v-if="stats">
+    <section class="activity">
+      <h2>Активність</h2>
+      <ActivityHeatmap v-bind="stats.activity" />
+    </section>
+
+    <h2 class="section-title">Цей місяць</h2>
+    <StatTiles :totals="stats.totals.month" />
+  </template>
 
   <RouterLink class="tile" :to="{ name: 'history' }">
     <span class="tile-icon"><span class="icon" aria-hidden="true">history</span></span>
@@ -163,6 +181,19 @@ h1 {
     opacity: 0.35;
     transform: scale(0.8);
   }
+}
+
+.activity {
+  margin-top: 12px;
+  padding: 20px 16px 16px;
+  border-radius: var(--shape-xl);
+  background: var(--surface-container-low);
+}
+
+.activity h2 {
+  margin: 0 4px 12px;
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .tile {

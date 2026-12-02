@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 
+import StatTiles from '@/components/StatTiles.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useStatsStore } from '@/stores/stats'
 import { type Theme, useThemeStore } from '@/stores/theme'
 
 const THEMES: { value: Theme; label: string; icon: string }[] = [
@@ -16,6 +18,11 @@ const auth = useAuthStore()
 const { theme } = storeToRefs(useThemeStore())
 const router = useRouter()
 const leaving = ref(false)
+
+const statsStore = useStatsStore()
+const { stats } = storeToRefs(statsStore)
+
+onMounted(() => statsStore.load().catch(() => {}))
 
 const initial = computed(() => auth.user?.name.charAt(0).toUpperCase() ?? '')
 
@@ -42,6 +49,11 @@ async function logout() {
       <p>{{ auth.user?.email }}</p>
     </div>
   </section>
+
+  <template v-if="stats">
+    <h2 class="section-title">За весь час</h2>
+    <StatTiles :totals="stats.totals.all_time" />
+  </template>
 
   <section class="settings">
     <h2 id="theme-label">Тема</h2>
