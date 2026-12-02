@@ -38,7 +38,7 @@ onMounted(load)
 </script>
 
 <template>
-  <h1>Плани</h1>
+  <h1>Тренування</h1>
 
   <RouterLink class="tile" :to="{ name: 'exercises' }">
     <span class="tile-icon"><span class="icon" aria-hidden="true">fitness_center</span></span>
@@ -49,10 +49,10 @@ onMounted(load)
     <span class="icon" aria-hidden="true">chevron_right</span>
   </RouterLink>
 
-  <h2 class="section-title">Мої плани</h2>
+  <h2 class="section-title">Мої тренування</h2>
 
   <div v-if="failed" class="notice">
-    <p>Не вдалося завантажити плани.</p>
+    <p>Не вдалося завантажити тренування.</p>
     <button class="btn btn-text" type="button" @click="load">Спробувати ще раз</button>
   </div>
 
@@ -76,11 +76,11 @@ onMounted(load)
     </ul>
   </template>
 
-  <p v-else class="empty-hint">Планів ще немає. Створи перший кнопкою внизу.</p>
+  <p v-else class="empty-hint">Тренувань ще немає. Створи перше кнопкою внизу.</p>
 
   <RouterLink class="fab" :to="{ name: 'plan-create' }">
     <span class="icon" aria-hidden="true">add</span>
-    Новий план
+    Нове тренування
   </RouterLink>
 
   <ConfirmDialog

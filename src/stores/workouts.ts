@@ -5,7 +5,7 @@ import { api } from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 import type { Exercise } from '@/stores/exercises'
 
-// a "plan" on screen is a "workout" in the API
+// a "workout" (тренування) is a reusable list of exercises; one performed run of it is a workout session
 
 export interface WorkoutExercise {
   id: number

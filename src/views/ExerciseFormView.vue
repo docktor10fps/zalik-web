@@ -103,7 +103,7 @@ async function remove() {
     await store.remove(exerciseId.value)
     await router.push({ name: 'exercises' })
   } catch (error) {
-    formError.value = errorText(error, 'Цю вправу не можна видалити: вона є в плані або в історії тренувань.')
+    formError.value = errorText(error, 'Цю вправу не можна видалити: вона є в одному з тренувань або в історії.')
   } finally {
     submitting.value = false
   }

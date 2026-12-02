@@ -161,13 +161,13 @@ async function removePlan() {
 </script>
 
 <template>
-  <TopBar :title="isEdit ? 'Редагувати план' : 'Новий план'" :back="{ name: 'plans' }" />
+  <TopBar :title="isEdit ? 'Редагувати тренування' : 'Нове тренування'" :back="{ name: 'plans' }" />
 
   <p v-if="state === 'loading'" class="notice">Завантаження…</p>
-  <p v-else-if="state === 'missing'" class="notice">Не вдалося відкрити цей план.</p>
+  <p v-else-if="state === 'missing'" class="notice">Не вдалося відкрити це тренування.</p>
 
   <form v-else novalidate @submit.prevent="submit">
-    <TextField v-model="name" label="Назва плану" maxlength="255" :error="fieldErrors.name" />
+    <TextField v-model="name" label="Назва тренування" maxlength="255" :error="fieldErrors.name" />
 
     <h2 class="section-title">Вправи</h2>
     <p v-if="items.length > 1" id="reorder-hint" class="reorder-hint">
@@ -262,7 +262,7 @@ async function removePlan() {
       @click="confirmingDelete = true"
     >
       <span class="icon" aria-hidden="true">delete</span>
-      Видалити план
+      Видалити тренування
     </button>
   </form>
 
@@ -270,8 +270,8 @@ async function removePlan() {
 
   <ConfirmDialog
     v-model:open="confirmingDelete"
-    title="Видалити план?"
-    text="Тренування, які ти вже записав за цим планом, залишаться в історії."
+    title="Видалити тренування?"
+    text="Проведені за ним тренування залишаться в історії."
     confirm-label="Видалити"
     @confirm="removePlan"
   />

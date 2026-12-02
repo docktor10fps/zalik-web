@@ -61,7 +61,7 @@ onMounted(async () => {
 })
 
 const isFinished = computed(() => Boolean(session.value?.finished_at))
-const title = computed(() => session.value?.workout?.name ?? 'Тренування без плану')
+const title = computed(() => session.value?.workout?.name ?? 'Вільне тренування')
 
 const duration = computed(() => {
   if (!session.value) return ''
@@ -315,7 +315,7 @@ async function removeSession() {
     </button>
   </template>
 
-  <ExercisePicker v-model:open="picking" :added="laneIds" added-label="Вже в тренуванні" @pick="pick" />
+  <ExercisePicker v-model:open="picking" :added="laneIds" @pick="pick" />
 
   <ConfirmDialog
     v-model:open="confirmingFinish"

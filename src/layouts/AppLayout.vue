@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 
 const items = [
   { name: 'home', label: 'Головна', icon: 'home' },
-  { name: 'plans', label: 'Плани', icon: 'checklist' },
+  { name: 'plans', label: 'Тренування', icon: 'checklist' },
   { name: 'history', label: 'Історія', icon: 'history' },
   { name: 'profile', label: 'Профіль', icon: 'person' },
 ]

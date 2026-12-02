@@ -138,7 +138,7 @@ function details(session: WorkoutSession) {
               <small>{{ weekdayFormat.format(new Date(session.started_at)) }}</small>
             </time>
             <span class="group-row-text">
-              <strong>{{ session.workout?.name ?? 'Тренування без плану' }}</strong>
+              <strong>{{ session.workout?.name ?? 'Вільне тренування' }}</strong>
               <small>{{ details(session) }}</small>
               <small v-if="session.notes" class="note">{{ session.notes }}</small>
             </span>

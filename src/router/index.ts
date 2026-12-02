@@ -52,20 +52,20 @@ const router = createRouter({
           path: 'plans',
           name: 'plans',
           component: () => import('@/views/PlansView.vue'),
-          meta: { title: 'Плани' },
+          meta: { title: 'Тренування' },
         },
         {
           path: 'plans/new',
           name: 'plan-create',
           component: () => import('@/views/PlanFormView.vue'),
-          meta: { title: 'Новий план', tab: 'plans' },
+          meta: { title: 'Нове тренування', tab: 'plans' },
         },
         {
           path: 'plans/:id(\\d+)',
           name: 'plan-edit',
           component: () => import('@/views/PlanFormView.vue'),
           props: true,
-          meta: { title: 'Редагувати план', tab: 'plans' },
+          meta: { title: 'Редагувати тренування', tab: 'plans' },
         },
         {
           path: 'plans/exercises',

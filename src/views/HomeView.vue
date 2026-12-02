@@ -39,7 +39,7 @@ const firstName = computed(() => auth.user?.name.split(' ')[0] ?? '')
 
   <section v-if="active" class="hero">
     <span class="live"><span class="dot" aria-hidden="true" />Тренування триває</span>
-    <h2>{{ active.workout?.name ?? 'Тренування без плану' }}</h2>
+    <h2>{{ active.workout?.name ?? 'Вільне тренування' }}</h2>
     <p class="elapsed">{{ elapsed }}</p>
     <RouterLink class="btn btn-filled" :to="{ name: 'workout', params: { id: active.id } }">
       <span class="icon" aria-hidden="true">play_arrow</span>
@@ -49,14 +49,14 @@ const firstName = computed(() => auth.user?.name.split(' ')[0] ?? '')
 
   <section v-else class="hero">
     <h2>Час тренуватися</h2>
-    <p>Вибери план і записуй кожен підхід.</p>
+    <p>Вибери тренування й записуй кожен підхід.</p>
     <div class="hero-actions">
       <RouterLink class="btn btn-filled" :to="{ name: 'plans' }">
         <span class="icon" aria-hidden="true">checklist</span>
-        До планів
+        До тренувань
       </RouterLink>
       <button class="btn btn-text on-hero" type="button" :disabled="starting" @click="start(null)">
-        Без плану
+        Вільне тренування
       </button>
     </div>
     <p v-if="startError" class="form-error" role="alert">{{ startError }}</p>
