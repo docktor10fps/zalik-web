@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 
+import PersonalRecords from '@/components/PersonalRecords.vue'
 import StatTiles from '@/components/StatTiles.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useStatsStore } from '@/stores/stats'
@@ -53,6 +54,9 @@ async function logout() {
   <template v-if="stats">
     <h2 class="section-title">За весь час</h2>
     <StatTiles :totals="stats.totals.all_time" />
+
+    <h2 class="section-title">Рекорди</h2>
+    <PersonalRecords :records="stats.records" />
   </template>
 
   <section class="settings">

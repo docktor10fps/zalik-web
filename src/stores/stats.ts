@@ -3,6 +3,8 @@ import { defineStore } from 'pinia'
 
 import { api } from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
+import type { ExerciseMetric } from '@/stores/exercises'
+import type { SessionSet } from '@/stores/sessions'
 
 export interface Totals {
   sessions: number
@@ -28,10 +30,20 @@ export interface Activity {
   days: ActivityDay[]
 }
 
+// the best set of one exercise; `metric` is what made it the best: the heaviest, the longest, the most reps
+export interface PersonalRecord {
+  metric: ExerciseMetric
+  achieved_at: string
+  workout_session_id: number
+  set: SessionSet
+}
+
 // one block per section on the server; a new section there is a new field here
 export interface Stats {
   activity: Activity
   totals: Record<'month' | 'all_time', Totals>
+  // freshest first
+  records: PersonalRecord[]
 }
 
 export const useStatsStore = defineStore('stats', () => {
