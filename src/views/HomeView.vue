@@ -79,8 +79,8 @@ const firstName = computed(() => auth.user?.name.split(' ')[0] ?? '')
   />
 
   <template v-if="stats">
-    <section class="activity">
-      <h2>Активність</h2>
+    <section class="panel">
+      <h2 class="panel-title">Активність</h2>
       <ActivityHeatmap v-bind="stats.activity" />
     </section>
 
@@ -181,19 +181,6 @@ h1 {
     opacity: 0.35;
     transform: scale(0.8);
   }
-}
-
-.activity {
-  margin-top: 12px;
-  padding: 20px 16px 16px;
-  border-radius: var(--shape-xl);
-  background: var(--surface-container-low);
-}
-
-.activity h2 {
-  margin: 0 4px 12px;
-  font-size: 18px;
-  font-weight: 700;
 }
 
 .tile {

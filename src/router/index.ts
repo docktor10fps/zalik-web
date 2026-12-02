@@ -101,6 +101,19 @@ const router = createRouter({
           meta: { title: 'Тренування', tab: 'history' },
         },
         {
+          path: 'friends',
+          name: 'friends',
+          component: () => import('@/views/FriendsView.vue'),
+          meta: { title: 'Друзі' },
+        },
+        {
+          path: 'friends/:id(\\d+)',
+          name: 'friend',
+          component: () => import('@/views/FriendView.vue'),
+          props: true,
+          meta: { title: 'Профіль друга', tab: 'friends' },
+        },
+        {
           path: 'profile',
           name: 'profile',
           component: () => import('@/views/ProfileView.vue'),

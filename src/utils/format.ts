@@ -50,6 +50,18 @@ export function formatSet(set: Partial<Record<ExerciseMetric, number | null>>) {
   return parts.join(' · ')
 }
 
+// "2 грудня" for this year, "2 грудня 2025" for earlier ones
+export function formatDate(iso: string) {
+  const date = new Date(iso)
+  const sameYear = date.getFullYear() === new Date().getFullYear()
+
+  return new Intl.DateTimeFormat('uk-UA', {
+    day: 'numeric',
+    month: 'long',
+    year: sameYear ? undefined : 'numeric',
+  }).format(date)
+}
+
 // "17:02"
 export function formatTime(iso: string) {
   return new Intl.DateTimeFormat('uk-UA', { hour: '2-digit', minute: '2-digit' }).format(new Date(iso))

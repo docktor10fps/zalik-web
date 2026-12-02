@@ -19,6 +19,7 @@
   --on-surface-variant: light-dark(#44483d, #c5c8ba);
   --outline: light-dark(#75796c, #8f9285);
   --error: light-dark(#ba1a1a, #ffb4ab);
+  --on-error: light-dark(#ffffff, #690005);
   --error-container: light-dark(#ffdad6, #93000a);
   --on-error-container: light-dark(#93000a, #ffdad6);
 
@@ -193,6 +194,20 @@ a {
   background: var(--surface-container-low);
   color: var(--on-surface-variant);
   font-size: 14px;
+}
+
+/* a titled block on a soft surface, like the activity map */
+.panel {
+  margin-top: 12px;
+  padding: 20px 16px 16px;
+  border-radius: var(--shape-xl);
+  background: var(--surface-container-low);
+}
+
+.panel-title {
+  margin: 0 4px 12px;
+  font-size: 18px;
+  font-weight: 700;
 }
 
 /* grouped rows like Pixel settings: tight inner corners, round outer ones */

@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
+
 import type { ExerciseMetric } from '@/stores/exercises'
 import type { PersonalRecord } from '@/stores/stats'
 import { formatSet } from '@/utils/format'
 
-defineProps<{ records: PersonalRecord[] }>()
+// a friend's records are not links: their workouts are not mine to open
+withDefaults(defineProps<{ records: PersonalRecord[]; linked?: boolean }>(), { linked: true })
 
 // typed by ExerciseMetric, so a new metric does not compile until it gets its own wording here
 const TITLES: Record<ExerciseMetric, string> = {
@@ -28,7 +31,11 @@ function achieved(iso: string) {
 <template>
   <ul v-if="records.length" class="group">
     <li v-for="record in records" :key="record.set.exercise_id">
-      <RouterLink class="group-row record" :to="{ name: 'history-workout', params: { id: record.workout_session_id } }">
+      <component
+        :is="linked ? RouterLink : 'div'"
+        class="group-row record"
+        :to="linked ? { name: 'history-workout', params: { id: record.workout_session_id } } : undefined"
+      >
         <span class="badge" aria-hidden="true"><span class="icon">emoji_events</span></span>
         <span class="group-row-text">
           <strong>{{ record.set.exercise?.name }}</strong>
@@ -36,7 +43,7 @@ function achieved(iso: string) {
           <small>{{ TITLES[record.metric] }}</small>
         </span>
         <small class="date">{{ achieved(record.achieved_at) }}</small>
-      </RouterLink>
+      </component>
     </li>
   </ul>
 
